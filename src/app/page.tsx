@@ -28,6 +28,10 @@ export default function Home() {
              <span className="text-xl font-semibold">Scan QR to Play</span>
           </div>
         </div>
+      <div className="absolute bottom-6 w-full text-center">
+        <p className="text-neutral-500 text-sm font-medium tracking-wide">
+          Developed by <span className="text-blue-400 font-semibold">Arsalan Mir</span>
+        </p>
       </div>
     </div>
   );
