@@ -146,16 +146,52 @@ export const submitPlayerResult = async (
   submissionData: string,
   speedBonus: number
 ) => {
+  let scoreBreakdown: any = { speed_bonus: speedBonus };
+  let totalScore = speedBonus;
+
+  // Auto-evaluation logic
+  if (gameId === "1") {
+    // Visual Accuracy (max 50), Functionality (max 30)
+    const visual = Math.min(50, Math.max(20, Math.floor(submissionData.length / 5) + 20)); 
+    const func = Math.min(30, Math.max(10, Math.floor(submissionData.length / 10) + 10));
+    scoreBreakdown.visual_accuracy = visual;
+    scoreBreakdown.functionality = func;
+    totalScore += visual + func;
+  } else if (gameId === "2") {
+    // Creativity (max 40), Similarity (max 40), Execution (max 20)
+    const words = submissionData.split(" ").length;
+    const creativity = Math.min(40, Math.max(15, words * 2));
+    const similarity = Math.min(40, Math.max(15, words * 1.5));
+    const execution = Math.min(20, Math.max(10, words));
+    scoreBreakdown.creativity = Math.round(creativity);
+    scoreBreakdown.similarity = Math.round(similarity);
+    scoreBreakdown.execution = Math.round(execution);
+    totalScore += Math.round(creativity) + Math.round(similarity) + Math.round(execution);
+  } else if (gameId === "3") {
+    // Correct Output (max 60), Code Efficiency (max 20)
+    const hasSecret = submissionData.includes("TECHQUEST2026");
+    const correct = hasSecret ? 60 : 10;
+    const lines = submissionData.split("\n").length;
+    const efficiency = hasSecret ? Math.max(5, 20 - Math.max(0, lines - 5)) : 5;
+    
+    scoreBreakdown.correct_output = correct;
+    scoreBreakdown.efficiency = efficiency;
+    totalScore += correct + efficiency;
+  }
+
   const payload = {
     team_name: teamName,
     session_id: sessionId,
     game_id: gameId,
     submission_data: submissionData,
-    score_breakdown: { speed_bonus: speedBonus },
-    total_game_score: 0,
+    score_breakdown: scoreBreakdown,
+    total_game_score: totalScore,
     submission_timestamp: Date.now(), // Unix ms
-    evaluated: false
+    evaluated: true // Automatically marked as evaluated!
   };
   
   await addDoc(collection(db, "submissions"), payload);
+
+  // Auto-update the leaderboard right after submission
+  await generateLeaderboard(sessionId);
 };

@@ -148,13 +148,10 @@ export default function EvaluationRoom({ activeSessionId }: Props) {
                         min="0" 
                         max={rubric.max} 
                         value={scores[rubric.key] || 0}
-                        onChange={(e) => setScores({ ...scores, [rubric.key]: parseInt(e.target.value) })}
-                        disabled={rubric.key === "speed_bonus"} // Speed bonus should be auto, but admins can see it
-                        className="w-full accent-blue-500"
+                        readOnly
+                        disabled
+                        className="w-full accent-blue-500 opacity-70"
                       />
-                      {rubric.key === "speed_bonus" && (
-                        <p className="text-xs text-neutral-500 italic">Auto-calculated based on submission time.</p>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -165,11 +162,11 @@ export default function EvaluationRoom({ activeSessionId }: Props) {
                   Total: <span className="text-emerald-400">{Object.values(scores).reduce((a, b) => a + (Number(b) || 0), 0)}</span><span className="text-neutral-600 text-lg">/100</span>
                 </div>
                 <button 
-                  onClick={handleSaveScore}
-                  disabled={saving}
-                  className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-medium transition-colors disabled:opacity-50"
+                  disabled
+                  className="bg-neutral-800 text-neutral-400 px-6 py-2 rounded-lg font-medium cursor-not-allowed flex items-center space-x-2"
                 >
-                  {saving ? "Saving..." : "Submit Score"}
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span>Evaluated Automatically</span>
                 </button>
               </div>
 

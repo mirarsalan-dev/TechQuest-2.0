@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { submitPlayerResult } from "@/lib/db";
-import { ReactTerminal } from "react-terminal";
+import { ReactTerminal, TerminalContextProvider } from "react-terminal";
 import { Terminal, Send, Clock } from "lucide-react";
 
 interface Props {
@@ -139,6 +139,7 @@ export default function Game3AntigravityRace({ teamName, sessionId, config, onCo
       {/* Terminal UI */}
       <div className="flex-1 p-4 overflow-hidden flex flex-col">
         <div className="flex-1 rounded-xl overflow-hidden border border-neutral-800 relative shadow-2xl">
+          <TerminalContextProvider>
            <ReactTerminal
              commands={commands}
              welcomeMessage="Antigravity OS (v2.0). Type 'help' to start."
@@ -146,6 +147,7 @@ export default function Game3AntigravityRace({ teamName, sessionId, config, onCo
              theme="material-dark"
              errorMessage="Command not found."
            />
+          </TerminalContextProvider>
         </div>
       </div>
 
