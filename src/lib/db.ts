@@ -37,6 +37,18 @@ export const endSession = async (sessionId: string) => {
   });
 };
 
+export const subscribeToAllSessions = (callback: (sessions: any[]) => void) => {
+  const q = query(
+    collection(db, "sessions"),
+    orderBy("createdAt", "desc")
+  );
+  
+  return onSnapshot(q, (snapshot) => {
+    const sessions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    callback(sessions);
+  });
+};
+
 export const updateGameConfig = async (sessionId: string, gameId: number, data: any) => {
   const sessionRef = doc(db, "sessions", sessionId);
   const sessionSnap = await getDoc(sessionRef);
