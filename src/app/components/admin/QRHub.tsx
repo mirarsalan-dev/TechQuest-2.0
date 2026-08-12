@@ -53,18 +53,40 @@ export default function QRHub({ activeSessionId }: Props) {
         </div>
       </div>
 
+      {/* Fullscreen Overlay */}
+      {focusedGame && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 backdrop-blur-md">
+          {games
+            .filter((g) => g.id === focusedGame)
+            .map((game) => {
+              const url = `${origin}/play/${game.id}?session=${activeSessionId}`;
+              return (
+                <div key={game.id} className="flex flex-col items-center space-y-8 p-6">
+                  <h2 className="text-3xl md:text-5xl font-bold text-white text-center">{game.title}</h2>
+                  <div className="bg-white p-6 md:p-8 rounded-3xl shadow-2xl shadow-blue-500/50">
+                    <QRCode value={url} size={400} />
+                  </div>
+                  <p className="text-lg md:text-2xl text-blue-400 text-center break-all px-4">{url}</p>
+                  <button
+                    onClick={() => setFocusedGame(null)}
+                    className="px-12 py-4 bg-neutral-800 hover:bg-neutral-700 text-white text-xl font-bold rounded-xl transition-colors mt-8"
+                  >
+                    Back
+                  </button>
+                </div>
+              );
+            })}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
         {games.map((game) => {
           const url = `${origin}/play/${game.id}?session=${activeSessionId}`;
-          const isFocused = focusedGame === game.id;
-          const isOtherFocused = focusedGame !== null && !isFocused;
 
           return (
             <div 
               key={game.id} 
-              className={`bg-neutral-950 border border-neutral-800 rounded-2xl p-6 flex flex-col items-center text-center space-y-4 shadow-xl transition-all duration-500 ease-in-out ${
-                isFocused ? "scale-105 md:scale-125 z-10 shadow-2xl shadow-blue-500/20" : isOtherFocused ? "scale-90 opacity-40 blur-[2px]" : ""
-              }`}
+              className="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 flex flex-col items-center text-center space-y-4 shadow-xl"
             >
               <h3 className="text-lg font-semibold text-white h-14 flex items-center">{game.title}</h3>
               <div className="bg-white p-4 rounded-xl">
@@ -80,22 +102,12 @@ export default function QRHub({ activeSessionId }: Props) {
               </a>
               
               <div className="w-full pt-2">
-                {isFocused ? (
-                  <button 
-                    onClick={() => setFocusedGame(null)}
-                    className="w-full px-4 py-3 bg-neutral-800 hover:bg-neutral-700 text-white font-bold rounded-lg transition-colors"
-                  >
-                    Ack
-                  </button>
-                ) : (
-                  <button 
-                    onClick={() => setFocusedGame(game.id)}
-                    disabled={isOtherFocused}
-                    className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Display
-                  </button>
-                )}
+                <button 
+                  onClick={() => setFocusedGame(game.id)}
+                  className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition-colors"
+                >
+                  Display
+                </button>
               </div>
             </div>
           );
