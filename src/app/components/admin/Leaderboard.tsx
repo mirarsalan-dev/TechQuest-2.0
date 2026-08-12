@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { generateLeaderboard, subscribeToLeaderboard } from "@/lib/db";
-import { Trophy, RefreshCw } from "lucide-react";
+import { subscribeToLeaderboard } from "@/lib/db";
+import { Trophy } from "lucide-react";
 
 interface Props {
   activeSessionId: string | null;
@@ -10,7 +10,6 @@ interface Props {
 
 export default function Leaderboard({ activeSessionId }: Props) {
   const [teams, setTeams] = useState<any[]>([]);
-  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     if (!activeSessionId) return;
@@ -19,18 +18,6 @@ export default function Leaderboard({ activeSessionId }: Props) {
     });
     return () => unsubscribe();
   }, [activeSessionId]);
-
-  const handleGenerate = async () => {
-    if (!activeSessionId) return;
-    setGenerating(true);
-    try {
-      await generateLeaderboard(activeSessionId);
-    } catch (e) {
-      console.error(e);
-      alert("Error generating leaderboard.");
-    }
-    setGenerating(false);
-  };
 
   if (!activeSessionId) {
     return (
@@ -47,14 +34,6 @@ export default function Leaderboard({ activeSessionId }: Props) {
           <h2 className="text-2xl font-bold text-white mb-2">Master Leaderboard</h2>
           <p className="text-neutral-400">Real-time rankings based on total score across all games.</p>
         </div>
-        <button 
-          onClick={handleGenerate}
-          disabled={generating}
-          className="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors disabled:opacity-50 shadow-lg shadow-purple-500/20"
-        >
-          <RefreshCw className={`w-4 h-4 ${generating ? "animate-spin" : ""}`} />
-          <span>{generating ? "Generating..." : "Generate Final Leaderboard"}</span>
-        </button>
       </div>
 
       <div className="bg-neutral-950 border border-neutral-800 rounded-xl overflow-hidden">

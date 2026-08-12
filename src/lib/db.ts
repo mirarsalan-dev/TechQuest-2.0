@@ -76,63 +76,41 @@ export const updateSubmissionScore = async (submissionId: string, scoreBreakdown
 };
 
 // Leaderboard
-export const generateLeaderboard = async (sessionId: string) => {
-  // Aggregate all submissions for this session
-  const subsSnap = await getDocs(query(collection(db, "submissions"), where("session_id", "==", sessionId)));
-  const submissions = subsSnap.docs.map(doc => doc.data());
 
-  const teamsMap: Record<string, { name: string, totalScore: number, earliestTimestamp: number }> = {};
-
-  submissions.forEach(sub => {
-    const teamName = sub.team_name;
-    const score = sub.total_game_score || 0;
-    const timestamp = sub.submission_timestamp;
-
-    if (!teamsMap[teamName]) {
-      teamsMap[teamName] = { name: teamName, totalScore: 0, earliestTimestamp: timestamp };
-    }
-    teamsMap[teamName].totalScore += score;
-    if (timestamp < teamsMap[teamName].earliestTimestamp) {
-      teamsMap[teamName].earliestTimestamp = timestamp;
-    }
-  });
-
-  const teamsArray = Object.values(teamsMap).sort((a, b) => {
-    if (b.totalScore !== a.totalScore) {
-      return b.totalScore - a.totalScore; // Descending score
-    }
-    return a.earliestTimestamp - b.earliestTimestamp; // Ascending time (tie-breaker)
-  });
-
-  // Save the final leaderboard to the teams collection
-  for (const team of teamsArray) {
-    const teamId = `${team.name}_${sessionId}`;
-    await setDoc(doc(db, "teams", teamId), {
-      team_name: team.name,
-      session_id: sessionId,
-      total_score: team.totalScore,
-      earliest_submission: team.earliestTimestamp
-    }, { merge: true });
-  }
-
-  return teamsArray;
-};
 
 export const subscribeToLeaderboard = (sessionId: string, callback: (teams: any[]) => void) => {
   const q = query(
-    collection(db, "teams"),
-    where("session_id", "==", sessionId),
-    orderBy("total_score", "desc")
+    collection(db, "submissions"),
+    where("session_id", "==", sessionId)
   );
   
   return onSnapshot(q, (snapshot) => {
-    let teams = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    // Client-side tie-breaker sort again just in case Firebase ordered by score but timestamps are equal
-    teams = teams.sort((a: any, b: any) => {
-      if (b.total_score !== a.total_score) return b.total_score - a.total_score;
+    const submissions = snapshot.docs.map(doc => doc.data());
+    
+    const teamsMap: Record<string, { id: string, team_name: string, total_score: number, earliest_submission: number }> = {};
+
+    submissions.forEach(sub => {
+      const teamName = sub.team_name;
+      const score = sub.total_game_score || 0;
+      const timestamp = sub.submission_timestamp;
+
+      if (!teamsMap[teamName]) {
+        teamsMap[teamName] = { id: teamName, team_name: teamName, total_score: 0, earliest_submission: timestamp };
+      }
+      teamsMap[teamName].total_score += score;
+      if (timestamp < teamsMap[teamName].earliest_submission) {
+        teamsMap[teamName].earliest_submission = timestamp;
+      }
+    });
+
+    const teamsArray = Object.values(teamsMap).sort((a, b) => {
+      if (b.total_score !== a.total_score) {
+        return b.total_score - a.total_score; 
+      }
       return a.earliest_submission - b.earliest_submission;
     });
-    callback(teams);
+
+    callback(teamsArray);
   });
 };
 
@@ -191,7 +169,4 @@ export const submitPlayerResult = async (
   };
   
   await addDoc(collection(db, "submissions"), payload);
-
-  // Auto-update the leaderboard right after submission
-  await generateLeaderboard(sessionId);
 };
